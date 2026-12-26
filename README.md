@@ -1,104 +1,74 @@
-# webcam-interview-analyzer-js
+# Mock Interviewer
 
-Mock Interviewer is a React + Vite web app for practicing interview answers with live camera posture cues, audio/video recording, and Deepgram-powered transcription.
+A React + Vite web app for practising interview answers on camera, with AI-generated questions, live delivery feedback, transcription, and detailed feedback reports.
 
-Current app version: 1.10.24
+**Live site:** [interview.haydenmlh.com](https://interview.haydenmlh.com/) · **Version:** 1.10.24
 
-## Highlights
+![Mock Interviewer in Mock Interview Mode, showing the interviewer view and session controls](docs/mock-interviewer.png)
 
-- Deepgram BYOK settings with local key persistence and optional server-side validation endpoint
-- Advanced Settings now groups API keys at the end of Settings, including a `Use default keys` quick-reset action
-- Default internal API key values are masked in Settings while key fields remain editable
-- Generate Questions now supports selectable question types (`Behavioural`, `Technical`, `Situational`) with persisted selections and type-specific prompt steering
-- Questions List editing controls are disabled while question generation is running to prevent concurrent list mutations
-- LLM model dropdown labels now include model path values in brackets for faster endpoint verification
-- AM report prompt templates now exclude overall score requirements/output
-- NVIDIA NIM default report-model routing now uses Nano Omni for both Detailed and AM reports when `Default model` is selected
-- NVIDIA NIM model presets now include explicit Nano Omni and Ultra 550B A55B selectable options, with a dedicated `Default model` selection and consistent descriptive labels
-- Combined report completion now auto-downloads both generated PDFs (Detailed + AM)
-- Report PDFs modal now includes a primary-style `Feedback Form` button in the header actions row (next to the close button)
-- Mock Interview mode now includes a `Show/Hide Questions List` button to the right of `Modify JD/CV` and `Generate Questions`
-- In desktop view, the `Show Questions List` button stacks words on separate lines for readability
-- Combined report generation modal title now shows `Generating Reports...`
-- Detailed report stream now renders live formatted markdown output while generation is in progress
-- Detailed and AM report stream previews are now both non-selectable
-- Detailed question headings are now normalized from malformed patterns like `### ### Question1:` to `### Question 1:`
-- Report PDF `Generated:` metadata row now includes the LLM provider and model used
-- Interview Mode controls were removed from Settings; mode switching remains in the topbar
-- Desktop/mobile practice control layout was stabilized by separating mobile-only controls from desktop recording controls
-- Curated 3-option preset model lists (plus Custom) for OpenRouter and NVIDIA NIM, including `inclusionai/ling-3.0-flash:free`
-- LLM provider HTTP errors now show provider name, status code, and truncated message in a 10-second notification
-- Live MediaPipe face analysis with eye-contact and gaze feedback metrics
-- Start Video Recording and Start Audio Recording workflows
-- Stop and Transcribe flow with transcript and interview metrics
-- Add to Summary action for current answer/transcript
-- Copy Summary for Gem export in Gemini-friendly markdown format
-- Open Gemini topbar action that launches Gemini in a right-side popup panel for quick paste-and-iterate workflow
-- CV/JD modal for storing company name, consultant details, CV, and job description
-- Generate Questions flow from CV/JD/company/job-title context with streaming output
-- Generate Questions now prompts for question count (default 10) before generating
-- Question-count normalization now reliably enforces the supported `3-40` range across browsers
-- Question-count modal now enforces `3-40` directly in UI validation and input bounds
-- Re-generating questions now warns before overwriting existing questions
-- Unified Generate Reports flow that runs AM and detailed report generation in parallel
-- Side-by-side report generation modal (`AM Report` left, `Detailed Report` right)
-- Side-by-side PDF preview modal for AM and detailed outputs with separate download actions
-- Detailed report PDFs now start `Detailed Per-Question Analysis` on a new page and place each question after Question 1 on its own page
-- AM feedback PDF preview with download icon action and exit-confirmation discard warning
-- PDF metric/unit formatting keeps `%`/`°` attached to numbers in generated reports
-- URL-based multi-question import on page load
-- Interviewer mock image mode with optional self-view PiP
-- Camera controls in Settings: Enable Camera, Show Interviewer, Show Self View
-- Allow Camera Access button has been removed from the camera panel
-- Camera video toggle defaults to disabled/red when camera access is unavailable
-- Camera empty state now shows `No Camera Access` when permission is not allowed
-- Camera/session panel spacing refined to better use available vertical space
-- Session action controls are placed above the interview question field for faster access
-- Select Save Folder prompt now includes a dismiss (X) control
-- Invert camera toggle in Settings with local persistence
-- Key-saved status shown as a bottom-right popup notification
-- Save session files to a selected folder when File System Access is supported
-- Previous Answers modal with recorded media and metrics history
-- Previous Answers source toggle (`Source: Local Storage | Folder`) in the history header
-- Previous Answers `Folder` source option is disabled when browser folder access is unavailable, with automatic fallback to `Local Storage`
-- Completed recording transcript + metrics now persist to browser local storage (latest 20 entries, no media files)
-- Previous Answers local-storage detail view now hides file/media sections (`Total file size`, `Files`, `Recording`) that only apply to folder-backed entries
-- Previous Answers `Delete Answer` now works for local-storage history entries
-- Previous Answers `Copy Transcript and Metrics` now works for local-storage history entries
-- Previous Answers disabled tooltip now layers above webcam imagery and overlay
-- Closing Settings with unsaved LLM changes now prompts users to `Save LLM Settings`, `Discard`, or `Stay`
-- Interview question text-to-speech option
-- Theme toggle and responsive mobile layout improvements
+## Features
 
-## Platform behavior
+- **Two ways to practise** — Practice Mode for working through individual questions, and Mock Interview Mode for a full session with an interviewer view, optional self-view picture-in-picture, and text-to-speech question playback.
+- **Questions tailored to the role** — Generate behavioural, technical, or situational questions (3–40 at a time) from a CV, job description, company, and job title, or import your own questions from a URL.
+- **Live delivery feedback** — Record audio or video answers while MediaPipe face analysis tracks eye contact and gaze in real time.
+- **Automatic transcription** — Transcribe recordings with Deepgram using your own API key, with an in-browser Whisper fallback when no Deepgram key is available.
+- **Feedback reports** — Generate AM and detailed per-question reports in parallel, watch them stream in, then preview and download them as PDFs side by side. You can also copy a summary for further work in Gemini.
+- **Answer history** — Review previous answers with their transcripts and metrics, saved in browser local storage (latest 20) or in a folder you choose.
+- **Bring your own keys** — Use OpenRouter or NVIDIA NIM for question and report generation; keys are stored in your browser and can be cleared or reset in Settings. Includes a theme toggle and a responsive mobile layout.
 
-- Start Video Recording is disabled until camera access is available
-- Disabled actions show a hover reason where applicable
-- On iPhone browsers:
-	- Previous Answers is disabled
-	- Save folder selection and folder-backed saving features are disabled
+## How it works
 
-## Local development
+1. Add a CV and job description, then generate a question set — or import your own.
+2. Practise individual answers, or run a full mock interview while the app records and analyses your delivery.
+3. End the session and generate reports to review what went well and what to improve.
+
+## Quick start
 
 ```bash
 npm install
 npm start
 ```
 
-Alternative dev server command:
+`npm run dev` also starts the Vite dev server.
 
-```bash
-npm run dev
+## Configuration
+
+### LLM and transcription keys
+
+1. Open **Settings**.
+2. Under **LLM Chat Providers**, enter at least one provider API key (OpenRouter or NVIDIA NIM) and choose a model and base URL.
+3. Save the LLM settings, then use **Generate Questions** or **Generate Reports** from the left-side tabs.
+
+Auto provider mode tries OpenRouter first and retries with NVIDIA NIM if OpenRouter fails. Generation can use the current question, transcript, interview metrics, and any CV/JD/company/job-title details you have added. If settings are missing or invalid, the app shows an error explaining what to fix.
+
+Transcription uses your Deepgram key from the browser. NVIDIA NIM calls from a deployed site can be blocked by CORS; if that happens, set `VITE_NIM_BASE_URL` to a proxy endpoint (for example `https://<your-proxy-domain>/v1`) in the repository secrets and re-run the deploy workflow (`main` or `dev`), or override it at runtime with the **NVIDIA NIM Base URL** setting.
+
+<details>
+<summary>Importing questions from a URL</summary>
+
+Preload multiple questions when opening the app, either newline-separated:
+
+```text
+?questions=Tell%20me%20about%20yourself%0AWhat%20is%20your%20biggest%20strength%3F%0ADescribe%20a%20challenging%20project.
 ```
 
-## Run with Docker
+or as a repeated parameter:
 
-```bash
-docker build -t [container_name] -f src/Dockerfile .
-docker run -p 5173:5173 [container_name]
+```text
+?q=Tell%20me%20about%20yourself&q=What%20is%20your%20biggest%20strength%3F&q=Describe%20a%20challenging%20project.
 ```
 
-## Build and lint
+Imported questions load into the Questions Import list, the first becomes the active question, and duplicates are removed automatically.
+
+</details>
+
+## Platform notes
+
+- Video recording is disabled until camera access is available; disabled actions explain why on hover.
+- Folder-based saving and history use the browser File System Access API, so they depend on browser support and permission grants.
+- On iPhone browsers, Previous Answers and folder saving are disabled.
+
+## Development
 
 ```bash
 npm run lint
@@ -106,120 +76,57 @@ npm run test
 npm run build
 ```
 
-## Manual build and deploy (no GitHub Actions)
-
-Use this when you want to publish manually to any static host.
-
-1. Build the site locally:
+Run with Docker:
 
 ```bash
-npm install
-npm run build
+docker build -t [container_name] -f src/Dockerfile .
+docker run -p 5173:5173 [container_name]
 ```
 
-2. Confirm the production output exists in `dist/`.
+<details>
+<summary>Manual build and deploy (no GitHub Actions)</summary>
 
-3. Optional local validation of the built site:
+1. Build the site and confirm the output exists in `dist/`:
 
-```bash
-npm run preview
-```
+   ```bash
+   npm install
+   npm run build
+   ```
 
-4. Deploy the `dist/` folder using one of these approaches:
+2. Optionally preview the built site with `npm run preview`.
+3. Deploy the `dist/` folder to any static host (Netlify, Vercel static, Cloudflare Pages, S3 + CloudFront) as the site root, or publish it manually to a `gh-pages` branch:
 
-- Generic static host (Netlify, Vercel static, Cloudflare Pages, S3+CloudFront): upload `dist/` as the site root/output directory.
-- Manual GitHub Pages publish to a `gh-pages` branch:
+   ```bash
+   git checkout --orphan gh-pages
+   git rm -rf .
+   cp -r dist/* .
+   git add .
+   git commit -m "Manual deploy"
+   git push -f origin gh-pages
+   ```
 
-```bash
-git checkout --orphan gh-pages
-git rm -rf .
-cp -r dist/* .
-git add .
-git commit -m "Manual deploy"
-git push -f origin gh-pages
-```
+   On Windows PowerShell, replace the copy step with `Copy-Item -Recurse -Force dist\* .`
+4. For a custom domain, make sure the deployed output includes the `public/CNAME` content, or configure the domain in your host.
 
-If you use Windows PowerShell for the manual GitHub Pages publish, replace the copy step with:
+</details>
 
-```powershell
-Copy-Item -Recurse -Force dist\* .
-```
+<details>
+<summary>GitHub Pages and custom domain</summary>
 
-5. If using a custom domain, make sure your deployed output includes `public/CNAME` content (or configure the domain directly in your host).
+- Workflows: `.github/workflows/deploy-pages.yml` (production) and `.github/workflows/deploy-pages-dev.yml` (dev)
+- Production: `haydenmlh/webcam-interview-analyzer-page`, branch `gh-pages`, domain `interview.haydenmlh.com`
+- Dev: `haydenmlh/webcam-interview-analyzer-js` (this repository), branch `gh-pages-dev`, domain `dev.interview.haydenmlh.com`
+- Custom domain file: `public/CNAME`
+- Required secrets in this repository: `PAGES_DEPLOY_TOKEN` (personal access token with write access to `haydenmlh/webcam-interview-analyzer-page`) and `VITE_NIM_BASE_URL` (NVIDIA NIM proxy base URL used at build time)
 
-## Notes
+After the first deploy, enable GitHub Pages on `haydenmlh/webcam-interview-analyzer-page` with source branch `gh-pages`, then point the DNS CNAME record for `interview.haydenmlh.com` to `haydenmlh.github.io`. For dev, enable GitHub Pages on this repository with source branch `gh-pages-dev` and point `dev.interview.haydenmlh.com` to `haydenmlh.github.io`.
 
-- Deepgram transcription requests are performed from the browser using the user-provided key.
-- LLM generation requests (question generation + AM/detailed report generation) are performed from the browser using user-provided OpenRouter or NVIDIA NIM API keys.
-- NVIDIA NIM direct browser calls can be blocked by CORS. In deployed environments, set `VITE_NIM_BASE_URL` to a proxy endpoint (or use the in-app `NVIDIA NIM Base URL` setting).
-- LLM keys are stored in browser local storage by default; use `Clear keys and reset to defaults` in Settings to remove saved keys and reset provider settings.
-- Interview question playback uses OS/system text-to-speech in the browser.
-- If no Deepgram key is present and missing-key fallback is enabled, transcription falls back to local Whisper (in-browser) and question playback uses OS/system TTS.
-- Folder-based save/history features rely on the browser File System Access API and permission grants.
-
-## LLM generation setup
-
-1. Open Settings.
-2. Under "LLM Chat Providers", enter at least one provider API key.
-3. Configure model and base URL for the provider you want to use.
-4. Save LLM settings.
-5. Use `Generate Questions` or `Generate Reports` from the left-side tabs.
-
-Behavior:
-- If provider settings are missing or invalid, generation returns an actionable error toast.
-- Auto provider mode tries OpenRouter first, then retries with NVIDIA NIM if OpenRouter fails.
-- Generation context can include current question, transcript, interview metrics summary, and optional CV/JD/company/job-title fields.
-
-### NVIDIA NIM on deployed sites
-
-If you see a browser CORS error for `integrate.api.nvidia.com`, configure a proxy URL:
-
-1. In repository secrets, add `VITE_NIM_BASE_URL` with your proxy URL base (for example `https://<your-proxy-domain>/v1`).
-2. Re-run the deploy workflow (`main` or `dev`).
-3. Optionally override at runtime in Settings using `NVIDIA NIM Base URL`.
-
-## URL question import
-
-You can preload multiple interview questions when opening the app.
-
-- Preferred format (newline separated):
-
-```text
-?questions=Tell%20me%20about%20yourself%0AWhat%20is%20your%20biggest%20strength%3F%0ADescribe%20a%20challenging%20project.
-```
-
-- Alternate format (repeated parameter):
-
-```text
-?q=Tell%20me%20about%20yourself&q=What%20is%20your%20biggest%20strength%3F&q=Describe%20a%20challenging%20project.
-```
-
-Behavior:
-- Imported questions are loaded into the Questions Import list on first render.
-- The first imported question becomes the active Interview question.
-- Duplicate questions are automatically de-duplicated.
+</details>
 
 ## Changelog
 
-- See [CHANGELOG.md](CHANGELOG.md) for release history, recent feature additions, and general bug-fix categories.
+See [CHANGELOG.md](CHANGELOG.md) for release history.
 
-## GitHub Pages and custom domain
+## License
 
-- Deployment workflow: .github/workflows/deploy-pages.yml
-- Dev deployment workflow: .github/workflows/deploy-pages-dev.yml
-- Production target repository: haydenmlh/webcam-interview-analyzer-page
-- Production target branch: gh-pages
-- Dev target repository: haydenmlh/webcam-interview-analyzer-js (this source repository)
-- Dev target branch: gh-pages-dev
-- Custom domain file: public/CNAME
-- Configured domain: interview.haydenmlh.com
-- Dev configured domain: dev.interview.haydenmlh.com
-
-### Required secret in source repository
-
-- PAGES_DEPLOY_TOKEN: Personal Access Token with write access to haydenmlh/webcam-interview-analyzer-page
-- VITE_NIM_BASE_URL: NVIDIA NIM proxy base URL used at build time for deployed pages (for example `https://<your-proxy-domain>/v1`)
-
-After first deploy, enable GitHub Pages on haydenmlh/webcam-interview-analyzer-page with source branch gh-pages, then set your DNS CNAME record for interview.haydenmlh.com to haydenmlh.github.io.
-
-For dev deploys, enable GitHub Pages on haydenmlh/webcam-interview-analyzer-js with source branch gh-pages-dev and set DNS CNAME for dev.interview.haydenmlh.com to haydenmlh.github.io.
+[GPL-3.0](LICENSE)
